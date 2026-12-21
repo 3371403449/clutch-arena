@@ -1,0 +1,50 @@
+# CLUTCH ARENA
+
+CLUTCH ARENA is an offline, single file booth game built around a 90 second esports triathlon. Every run has three 30 second stages: **FLICK**, **REACTION**, and **CLUTCH**.
+
+## Play loop
+
+- **FLICK**: click or touch moving targets. Target patterns progress from one drifting target to simultaneous double targets. Gold `★` targets award a bonus, red `✕` bombs remove points and break the combo. Hit streaks move through HOT, BURNING, and OVERDRIVE tiers.
+- **REACTION**: respond to several rounds in one stage. Green signals score from the measured milliseconds; red fake outs must be ignored. The HUD keeps the last response and round count.
+- **CLUTCH**: read a tactical situation, then click one of three marked locations on the map. Each of the 12 templates has a best, next best, and wrong route with specific English feedback. A selected route immediately creates a follow up target to finish the play.
+
+The finish screen draws a trophy, grade, animated phase bars, and each phase score. Solo runs race the local historical ghost pace. Versus splits the arena: P1 uses the left mouse/touch half, while P2 uses the right touch half or arrow keys plus `Enter`, `.`, or space. A versus finish announces the winner and score gap before both players enter three initials.
+
+## Booth operation
+
+Open `index.html` in a modern browser. It has no network dependency and includes the arena and tactical map as data URIs. The attract screen uses the arena image, slow lighting, rotating local top scores, a `TOUCH TO PLAY` prompt, and the three stage preview. Tap or press a key to choose SOLO or VERSUS. The attract screen gives the core actions up front: hit targets, respond to green signals while skipping red fakes, then choose the best tactical route. `R` returns to the attract screen from results or initials for a fast reset. Results and initials return to attract after 10 seconds without input.
+
+Add `?leaderboard` to the URL for a dedicated second display. It listens for `storage` events and polls local storage every two seconds, so the top ten follows the play screen on the same browser profile.
+
+Press `O`, or hold the top right corner for 1.1 seconds, to open the staff panel. It reports today's plays, average and best score, SOLO/VERSUS share, and phase averages. The panel can export JSON, reset the leaderboard, or reset today's statistics. Daily data clears automatically when the ISO date changes.
+
+## Controls and accessibility
+
+Mouse and touch activate screens, hit targets, and select map points. `O` opens staff mode, `R` resets eligible screens, and letters edit initials. Audio is synthesized with WebAudio (hit, combo, stage, countdown, heartbeat, bomb, and fanfare layers); tap the top right speaker area during play to mute. The canvas uses large labels, symbols in addition to color, reduced-motion handling, and a storage fallback held in memory when local storage is unavailable. Solo keyboard play is complete: arrows or W/A/S/D move the visible crosshair, and Space or Enter shoots or selects. This works in FLICK, REACTION, and CLUTCH route picking. The attract guide shows these controls. Versus P2 uses arrows and Enter/Space. Screen starts, mode selection, and initials entry also support keyboard.
+
+## Technical notes
+
+This is a responsive Canvas 2D application with an explicit attract → mode → countdown → play → results → initials state machine. It has no external fonts, scripts, images, or CDN references. The pure scoring logic is marked in `index.html` so it can be extracted without a browser. Run the checks with:
+
+```bash
+node test.mjs
+node --check <(node -e "const fs=require('fs'); const s=fs.readFileSync('index.html','utf8').match(/<script>([\\s\\S]*?)<\\/script>/)[1]; process.stdout.write(s)")
+```
+
+## AI-assisted workflow
+
+The project uses an AI-assisted workflow to iterate on a booth-ready implementation. Project prompts and review notes live alongside the source so the implementation and judging criteria can be reviewed together.
+
+## Polish features
+
+During CLUTCH, compact fictional player cards show KDA, headshot rate, clutch rate, win odds, and economy; every card displays a prominent “ILLUSTRATIVE DATA · FICTIONAL” banner so the numbers cannot be mistaken for real analytics. The attract screen runs an automatic three-stage highlight demo while keeping the touch prompt and rotating scores visible. Results include a SHARE CARD export sized for social sharing, with a PNG download fallback and a winner card in versus mode.
+
+See [DEPLOY.md](DEPLOY.md) for GitHub Pages setup, second display use, and offline booth operation. Contribution and screenshot guidance is in [CONTRIBUTING.md](CONTRIBUTING.md) and [SCREENSHOTS.md](SCREENSHOTS.md).
+
+## License
+
+Released under the [MIT License](LICENSE).
+
+## Repository status
+
+JetBrains IDE and Junie evidence is pending trial-code redemption.
