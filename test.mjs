@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 const html=readFileSync(new URL('./index.html',import.meta.url),'utf8');
 const block=html.match(/\/\* PURE LOGIC START \*\/([\s\S]*?)\/\* PURE LOGIC END \*\//);
 assert.ok(block,'pure logic block exists');
-const logic=Function(`${block[1]};return {phaseScore,comboMultiplier,grade,sortInsert,aggregate,ghostPace,clutchTemplates,reactionRoundScore,feedbackFor,targetPattern,clutchData,scoreMilestone,flickPenalty,pointerPoint}`)();
+const logic=Function(`${block[1]};return {phaseScore,comboMultiplier,grade,sortInsert,aggregate,ghostPace,clutchTemplates,reactionRoundScore,feedbackFor,targetPattern,clutchData,scoreMilestone,flickPenalty,pointerPoint,targetBounds,bounceTarget,versusOutcome,staffRects}`)();
 let failed=0;function check(name,fn){try{fn();console.log(`PASS ${name}`)}catch(e){failed++;console.error(`FAIL ${name}: ${e.message}`)}}
 check('phase scoring formulas',()=>{assert.ok(!html.includes('*comboMultiplier(p.combo-1)'),'FLICK combo multiplier applied once');assert.equal(logic.phaseScore('FLICK',{speed:10}),150);assert.equal(logic.phaseScore('FLICK',{speed:5}),125);assert.equal(logic.phaseScore('FLICK',{speed:5,bonus:true}),500);assert.equal(logic.phaseScore('REACTION',{reaction:250}),750);assert.equal(logic.phaseScore('CLUTCH',{quality:180,aim:250}),430)});
 check('combo multiplier',()=>{assert.equal(logic.comboMultiplier(4),1);assert.equal(logic.comboMultiplier(5),1.25);assert.equal(logic.comboMultiplier(10),1.5)});
@@ -21,5 +21,11 @@ check('moving and double target generation',()=>{const moving=logic.targetPatter
 check('clutch player data stays in range and win rates total 100',()=>{for(let i=0;i<24;i++){const d=logic.clutchData(i);assert.equal(d.win[0]+d.win[1],100);assert.equal(d.players.length,2);assert.ok(d.players.every(p=>Number(p.kda)>0&&p.hs>=0&&p.hs<=100&&p.clutch>=0&&p.clutch<=100));assert.ok(d.economy.every(v=>v>=0));assert.ok(d.teams.every(Boolean))}});
 
 check('score milestone thresholds',()=>{assert.equal(logic.scoreMilestone(4999),0);assert.equal(logic.scoreMilestone(5000),5000);assert.equal(logic.scoreMilestone(12999),10000)});
+
+check('versus FLICK targets bounce inside their own half',()=>{const w=1000;for(const i of[0,1]){const b=logic.targetBounds(i,2,w,30);const t={x:i===0?w/2-5:w-5,vx:80};logic.bounceTarget(t,b.lo,b.hi);assert.ok(t.x<=b.hi&&t.vx<0);const t2={x:i===0?5:w/2+5,vx:-80};logic.bounceTarget(t2,b.lo,b.hi);assert.ok(t2.x>=b.lo&&t2.vx>0)}assert.deepEqual(logic.targetBounds(0,1,w,30),{lo:30,hi:970})});
+check('versus outcome treats equal scores as draw',()=>{assert.equal(logic.versusOutcome(500,500),'draw');assert.equal(logic.versusOutcome(600,500),0);assert.equal(logic.versusOutcome(400,500),1)});
+check('staff button rects are the hit areas',()=>{const r=logic.staffRects(1000,800);assert.equal(r.length,3);assert.ok(r.every(([x,y,w2,h2])=>y===800*.57&&h2===68&&x>=0&&x+w2<=1000));assert.ok(html.includes('staffRects(w,h).findIndex'),'hit test reuses drawn rects')});
+check('hitstop does not pause the 90 second clock',()=>{assert.ok(html.includes("if(state==='playing')tickClock(dt)"),'clock advances during hitstop');assert.ok(!html.includes('if(hitstop>0){hitstop-=dt;return}'),'no bare hitstop return')});
+check('documented keys are implemented',()=>{assert.ok(html.includes("k==='.'"),"P2 '.' shoots");assert.ok(html.includes("k==='Escape'"),'Escape exits initials')});
 
 if(failed)process.exitCode=1;

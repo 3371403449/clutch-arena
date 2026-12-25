@@ -12,7 +12,7 @@ The finish screen draws a trophy, grade, animated phase bars, and each phase sco
 
 ## Booth operation
 
-Open `index.html` in a modern browser. It has no network dependency and includes the arena and tactical map as data URIs. The attract screen uses the arena image, slow lighting, rotating local top scores, a `TOUCH TO PLAY` prompt, and the three stage preview. Tap or press a key to choose SOLO or VERSUS. The attract screen gives the core actions up front: hit targets, respond to green signals while skipping red fakes, then choose the best tactical route. `R` returns to the attract screen from results or initials for a fast reset. Results and initials return to attract after 10 seconds without input.
+Open `index.html` in a modern browser. It has no network dependency and includes the arena and tactical map as data URIs. The attract screen uses the arena image, slow lighting, rotating local top scores, a `TOUCH TO PLAY` prompt, and the three stage preview. Tap or press a key to choose SOLO or VERSUS. The attract screen gives the core actions up front: hit targets, respond to green signals while skipping red fakes, then choose the best tactical route. `R` returns to the attract screen from results for a fast reset; on the initials screen `Escape` exits instead, because `R` is a valid initial. Results and initials return to attract after 10 seconds without input.
 
 Add `?leaderboard` to the URL for a dedicated second display. It listens for `storage` events and polls local storage every two seconds, so the top ten follows the play screen on the same browser profile.
 
@@ -20,7 +20,7 @@ Press `O`, or hold the top right corner for 1.1 seconds, to open the staff panel
 
 ## Controls and accessibility
 
-Mouse and touch activate screens, hit targets, and select map points. `O` opens staff mode, `R` resets eligible screens, and letters edit initials. Audio is synthesized with WebAudio (hit, combo, stage, countdown, heartbeat, bomb, and fanfare layers); tap the top right speaker area during play to mute. The canvas uses large labels, symbols in addition to color, reduced-motion handling, and a storage fallback held in memory when local storage is unavailable. Solo keyboard play is complete: arrows or W/A/S/D move the visible crosshair, and Space or Enter shoots or selects. This works in FLICK, REACTION, and CLUTCH route picking. The attract guide shows these controls. Versus P2 uses arrows and Enter/Space. Screen starts, mode selection, and initials entry also support keyboard.
+Mouse and touch activate screens, hit targets, and select map points. `O` opens staff mode, `R` resets eligible screens, and letters edit initials. Audio is synthesized with WebAudio (hit, combo, stage, countdown, heartbeat, bomb, and fanfare layers); tap the top right speaker area during play to mute. The canvas uses large labels, symbols in addition to color, reduced-motion handling, and a storage fallback held in memory when local storage is unavailable. Solo keyboard play is complete: arrows or W/A/S/D move the visible crosshair, and Space or Enter shoots or selects. This works in FLICK, REACTION, and CLUTCH route picking. The attract guide shows these controls. Versus P2 uses arrows and Enter, `.`, or Space to shoot. Screen starts, mode selection, and initials entry also support keyboard.
 
 ## Technical notes
 
@@ -47,4 +47,16 @@ Released under the [MIT License](LICENSE).
 
 ## Repository status
 
-JetBrains IDE and Junie evidence is pending trial-code redemption.
+Submitted to the Cloud9 x JetBrains Sky's the Limit Hackathon (Category 3
+Event Mini Game): https://devpost.com/software/clutch-arena-ou9ae6 ·
+Demo video: https://youtu.be/hUHeR64yong ·
+Play: https://3371403449.github.io/clutch-arena/
+
+JetBrains All Products Pack and AI Ultimate licenses were redeemed on
+2026-12-25 (valid through 2027-02-24). WebStorm 2025.3 was installed and
+the project opened in it; Junie CLI then reviewed the FLICK scoring and
+portrait layout, fixed two real bugs, and added regression tests
+(commit `c8ff4f8`). See
+[submission/JUNIE-EVIDENCE.md](submission/JUNIE-EVIDENCE.md) for the
+traceable evidence index. Test suites: `node test.mjs` (19 checks) and
+`node test-booth.mjs` (8 checks), all passing.
